@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plot Explorer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Mukta:wght@400;700&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:Mukta,sans-serif;background:#c9a062}
+canvas{display:block;touch-action:none}
+#bar{position:fixed;inset:0 0 auto;background:#17503a;color:#fff;padding:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bar b{margin-right:auto;font-size:1.1rem}#q{width:110px}#f{width:140px}
+.box{position:fixed;background:#fffdf6;color:#1d2b24;border-radius:8px;box-shadow:0 6px 24px #0004;display:none}
+#tip{padding:8px 12px;pointer-events:none;line-height:1.35;z-index:3}
+#pn{right:12px;top:70px;width:300px;padding:16px;z-index:4}
+#key{position:fixed;left:8px;bottom:30px;background:#fffdf6e6;border-radius:6px;padding:4px 8px;font-size:.8rem}
+#key i{display:inline-block;width:11px;height:11px;margin:0 4px 0 8px;border:1px solid #555}
+footer{position:fixed;bottom:0;width:100%;text-align:center;font-size:.75rem;background:#17503ae6;color:#fff}
+@media(max-width:600px){#pn{left:0;right:0;bottom:0;top:auto;width:auto;border-radius:16px 16px 0 0}#bar b{width:100%}}
+</style><link rel="stylesheet" href="style.css"></head><body>
+<div id="bar"><b id="ttl"></b>
+<input id="q" class="form-control form-control-sm" type="number" placeholder="Plot no." aria-label="Search plot">
+<select id="f" class="form-select form-select-sm" aria-label="Size filter"><option value="">All sizes</option></select>
+<button id="rp" class="btn btn-sm btn-light">Replay tour</button><button id="pv" class="btn btn-sm btn-outline-light">Plan view</button><button id="nt" class="btn btn-sm btn-gold">Night view</button><a class="btn btn-sm btn-outline-light" href="admin.html">Admin</a></div>
+<div id="tip" class="box"></div>
+<div id="pn" class="box"><button class="btn-close float-end" id="x" aria-label="Close"></button><div id="in"></div>
+<a id="wa" class="btn btn-success w-100 mt-2" target="_blank" rel="noopener"><span class="whatsapp-icon" aria-hidden="true">☎</span><span class="whatsapp-divider" aria-hidden="true"></span><span>Enquire on WhatsApp</span></a></div>
+<div id="key"></div>
+<footer>Indicative 3D view. Refer to the approved plan for exact dimensions.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="config.js"></script>
+<script>
+const CFG=Object.assign({"project":"[PROJECT NAME]","location":"[LOCATION]","rate":null,"phone":"91XXXXXXXXXX","booked":[],"sold":[],"areas":{}},window.CFG);
+const {project:PROJECT,location:LOCATION,rate:RATE,phone:PHONE,booked:BOOKED,sold:SOLD}=CFG;
+const D={ "centre": [964.0, 708.0], "plots": [[1, [[1422, 1272], [1509, 1272], [1512, 1308], [1422, 1302]], 165, "East", 0], [2, [[1422, 1234], [1505, 1234], [1509, 1272], [1422, 1272]], 170, "East", 0], [3, [[1422, 1196], [1502, 1196], [1505, 1234], [1422, 1234]], 169, "East", 0], [4, [[1422, 1159], [1499, 1159], [1502, 1196], [1422, 1196]], 167, "East", 0], [5, [[1422, 1121], [1496, 1121], [1499, 1159], [1422, 1159]], 161, "East", 0], [6, [[1422, 1083], [1492, 1083], [1496, 1121], [1422, 1121]], 148, "East", 0], [7, [[1422, 1010], [1486, 1009], [1492, 1083], [1422, 1083]], 262, "North, East", 0], [8, [[1397, 889], [1451, 889], [1474, 960], [1397, 960]], 244, "East, South", 0], [9, [[1342, 889], [1397, 889], [1397, 960], [1342, 960]], 200, "South", 0], [10, [[1344, 1009], [1417, 1009], [1417, 1083], [1344, 1083]], 278, "North, West", 0], [11, [[1344, 1083], [1417, 1083], [1417, 1121], [1344, 1121]], 139, "West", 0], [12, [[1344, 1121], [1417, 1121], [1417, 1159], [1344, 1159]], 139, "West", 0], [13, [[1344, 1159], [1417, 1159], [1417, 1196], [1344, 1196]], 139, "West", 0], [14, [[1344, 1196], [1417, 1196], [1417, 1234], [1344, 1234]], 139, "West", 0], [15, [[1344, 1234], [1417, 1234], [1417, 1272], [1344, 1272]], 139, "West", 0], [16, [[1344, 1272], [1417, 1272], [1417, 1302], [1344, 1294]], 111, "West", 0], [17, [[1242, 1234], [1290, 1234], [1290, 1291], [1242, 1287]], 154, "East, South", 0], [18, [[1242, 1196], [1290, 1196], [1290, 1234], [1242, 1234]], 100, "East", 1], [19, [[1242, 1158], [1290, 1158], [1290, 1196], [1242, 1196]], 100, "East", 1], [20, [[1242, 1121], [1290, 1121], [1290, 1158], [1242, 1158]], 100, "East", 1], [21, [[1242, 1083], [1290, 1083], [1290, 1121], [1242, 1121]], 100, "East", 1], [22, [[1242, 1010], [1290, 1010], [1290, 1083], [1242, 1083]], 200, "North, East", 2], [23, [[1295, 889], [1342, 889], [1342, 960], [1295, 960]], 167, "South", 0], [24, [[1240, 889], [1295, 889], [1295, 960], [1240, 960]], 200, "South", 0], [25, [[1184, 889], [1240, 889], [1240, 960], [1184, 960]], 200, "South", 0], [26, [[1186, 1009], [1233, 1010], [1233, 1083], [1186, 1083]], 200, "North, West", 2], [27, [[1186, 1083], [1233, 1083], [1234, 1121], [1186, 1121]], 100, "West", 1], [28, [[1186, 1121], [1234, 1121], [1234, 1158], [1186, 1158]], 100, "West", 1], [29, [[1186, 1158], [1234, 1158], [1234, 1196], [1186, 1196]], 100, "West", 1], [30, [[1186, 1196], [1234, 1196], [1235, 1234], [1186, 1234]], 100, "West", 1], [31, [[1186, 1234], [1235, 1234], [1235, 1285], [1186, 1281]], 139, "South, West", 0], [32, [[1084, 1234], [1134, 1234], [1134, 1276], [1084, 1271]], 114, "East, South", 0], [33, [[1084, 1196], [1133, 1196], [1134, 1234], [1084, 1234]], 100, "East", 1], [34, [[1084, 1158], [1133, 1158], [1133, 1196], [1084, 1196]], 100, "East", 1], [35, [[1085, 1120], [1132, 1120], [1133, 1158], [1084, 1158]], 100, "East", 1], [36, [[1085, 1083], [1132, 1083], [1132, 1120], [1085, 1120]], 100, "East", 1], [37, [[1085, 1010], [1131, 1010], [1132, 1083], [1085, 1083]], 200, "North, East", 2], [38, [[1138, 889], [1184, 889], [1184, 960], [1138, 960]], 167, "South", 0], [39, [[1082, 889], [1138, 889], [1138, 960], [1082, 960]], 200, "South", 0], [40, [[1028, 498], [1085, 498], [1089, 583], [1028, 583]], null, "West", 0], [41, [[1028, 583], [1089, 583], [1091, 621], [1028, 621]], 125, "West", 0], [42, [[1028, 621], [1091, 621], [1093, 658], [1028, 658]], 129, "West", 0], [43, [[1028, 658], [1093, 658], [1095, 696], [1028, 696]], 134, "West", 0], [44, [[1028, 696], [1095, 696], [1097, 734], [1028, 734]], 136, "West", 0], [45, [[1028, 734], [1097, 734], [1099, 772], [1028, 772]], null, "West", 0], [46, [[1028, 772], [1099, 772], [1101, 810], [1028, 810]], 145, "West", 0], [47, [[1028, 810], [1101, 810], [1103, 848], [1028, 848]], 150, "West", 0], [48, [[1028, 848], [1103, 848], [1105, 884], [1028, 884]], 155, "West", 0], [49, [[1028, 889], [1082, 889], [1082, 960], [1028, 960]], 200, "South, West", 0], [50, [[1028, 1011], [1076, 1010], [1076, 1083], [1028, 1083]], 200, "North, West", 2], [51, [[1028, 1083], [1076, 1083], [1077, 1121], [1028, 1121]], 100, "West", 1], [52, [[1028, 1121], [1077, 1121], [1077, 1159], [1028, 1159]], 100, "West", 1], [53, [[1028, 1159], [1077, 1159], [1077, 1196], [1028, 1196]], 100, "West", 1], [54, [[1028, 1196], [1077, 1196], [1077, 1234], [1028, 1234]], 100, "West", 1], [55, [[1028, 1234], [1077, 1234], [1078, 1265], [1028, 1266]], 100, "South, West", 1], [56, [[927, 1196], [976, 1196], [977, 1259], [927, 1255]], 173, "East, South", 0], [57, [[927, 1158], [976, 1158], [976, 1196], [927, 1196]], 100, "East", 1], [58, [[927, 1120], [975, 1120], [976, 1158], [927, 1158]], 100, "East", 1], [59, [[927, 1083], [974, 1083], [975, 1120], [927, 1120]], 100, "East", 1], [60, [[927, 1010], [974, 1010], [974, 1083], [927, 1083]], 200, "North, East", 2], [61, [[927, 886], [974, 886], [974, 960], [927, 960]], 200, "East, South", 2], [62, [[927, 848], [974, 848], [974, 886], [927, 886]], 100, "East", 1], [63, [[927, 810], [975, 810], [974, 848], [927, 848]], 100, "East", 1], [64, [[927, 772], [975, 772], [975, 810], [927, 810]], 100, "East", 1], [65, [[927, 734], [975, 734], [975, 772], [927, 772]], 100, "East", 1], [66, [[927, 696], [975, 696], [975, 734], [927, 734]], 100, "East", 1], [67, [[927, 658], [975, 658], [975, 696], [927, 696]], 100, "East", 1], [68, [[927, 621], [975, 621], [975, 658], [927, 658]], 100, "East", 1], [69, [[927, 543], [976, 544], [975, 621], [927, 621]], 211, "North, East", 0], [70, [[870, 110], [882, 108], [907, 268], [870, 268]], 230, "West", 0], [71, [[870, 268], [901, 268], [905, 306], [870, 306]], 79, "West", 0], [72, [[870, 306], [905, 306], [909, 344], [870, 344]], 84, "West", 0], [73, [[870, 344], [909, 344], [913, 382], [870, 382]], 89, "West", 0], [74, [[870, 382], [913, 382], [917, 420], [870, 420]], 94, "West", 0], [75, [[870, 420], [917, 420], [925, 494], [870, 494]], null, "South, West", 0], [76, [[870, 543], [919, 546], [919, 621], [870, 621]], 211, "North, West", 0], [77, [[870, 621], [919, 621], [919, 658], [870, 658]], 100, "West", 1], [78, [[870, 658], [919, 658], [919, 696], [870, 696]], 100, "West", 1], [79, [[870, 696], [919, 696], [919, 734], [870, 734]], 100, "West", 1], [80, [[870, 734], [919, 734], [919, 772], [870, 772]], 100, "West", 1], [81, [[870, 772], [919, 772], [919, 810], [870, 810]], 100, "West", 1], [82, [[870, 810], [919, 810], [919, 848], [870, 848]], 100, "West", 1], [83, [[870, 848], [919, 848], [919, 886], [870, 886]], 100, "West", 1], [84, [[870, 886], [919, 886], [919, 960], [870, 960]], 200, "South, West", 2], [85, [[870, 1010], [920, 1010], [919, 1083], [870, 1083]], 200, "North, West", 2], [86, [[870, 1083], [919, 1083], [919, 1121], [870, 1121]], 100, "West", 1], [87, [[870, 1121], [919, 1121], [919, 1158], [870, 1158]], 100, "West", 1], [88, [[870, 1158], [919, 1158], [919, 1196], [870, 1196]], 100, "West", 1], [89, [[870, 1196], [919, 1196], [918, 1254], [870, 1247]], 155, "South, West", 0], [90, [[769, 1159], [819, 1159], [820, 1239], [769, 1207]], 181, "East, South", 0], [91, [[769, 1121], [818, 1121], [819, 1159], [769, 1159]], 100, "East", 1], [92, [[769, 1083], [818, 1083], [818, 1121], [769, 1121]], 100, "East", 1], [93, [[769, 1010], [817, 1010], [818, 1083], [769, 1083]], 200, "North, East", 2], [94, [[769, 886], [818, 886], [818, 960], [769, 960]], 200, "East, South", 2], [95, [[769, 848], [818, 848], [818, 886], [769, 886]], 100, "East", 1], [96, [[769, 810], [818, 810], [818, 848], [769, 848]], 100, "East", 1], [97, [[769, 772], [818, 772], [818, 810], [769, 810]], 100, "East", 1], [98, [[769, 734], [818, 734], [818, 772], [769, 772]], 100, "East", 1], [99, [[769, 696], [818, 696], [818, 734], [769, 734]], 100, "East", 1], [100, [[769, 658], [818, 658], [818, 696], [769, 696]], 100, "East", 1], [101, [[769, 621], [818, 621], [818, 658], [769, 658]], 100, "East", 1], [102, [[769, 543], [818, 544], [818, 621], [769, 621]], 211, "North, East", 0], [103, [[769, 420], [816, 420], [816, 494], [769, 494]], 200, "East, South", 2], [104, [[769, 382], [816, 382], [816, 420], [769, 420]], 100, "East", 1], [105, [[769, 344], [817, 344], [816, 382], [769, 382]], 100, "East", 1], [106, [[769, 306], [817, 306], [817, 344], [769, 344]], 100, "East", 1], [107, [[769, 268], [817, 268], [817, 306], [769, 306]], 100, "East", 1], [108, [[769, 230], [817, 230], [817, 268], [769, 268]], 100, "East", 1], [109, [[769, 192], [818, 192], [817, 230], [769, 230]], 100, "East", 1], [110, [[769, 154], [818, 154], [818, 192], [769, 192]], 100, "East", 1], [111, [[769, 120], [818, 120], [818, 154], [769, 154]], 109, "East", 0], [112, [[712, 127], [766, 120], [766, 156], [712, 156]], 92, "West", 0], [113, [[712, 154], [760, 154], [760, 192], [712, 192]], 100, "West", 1], [114, [[712, 192], [760, 192], [760, 230], [712, 230]], 100, "West", 1], [115, [[712, 230], [760, 230], [760, 268], [712, 268]], 100, "West", 1], [116, [[712, 268], [760, 268], [760, 306], [712, 306]], 100, "West", 1], [117, [[712, 306], [760, 306], [760, 344], [712, 344]], 100, "West", 1], [118, [[712, 344], [760, 344], [760, 382], [712, 382]], 100, "West", 1], [119, [[712, 382], [760, 382], [760, 420], [712, 420]], 100, "West", 1], [120, [[712, 420], [760, 420], [760, 493], [712, 494]], 200, "South, West", 2], [121, [[712, 543], [762, 543], [762, 621], [712, 621]], 211, "North, West", 0], [122, [[712, 621], [762, 621], [762, 658], [712, 658]], 100, "West", 1], [123, [[712, 658], [762, 658], [762, 696], [712, 696]], 100, "West", 1], [124, [[712, 696], [762, 696], [762, 734], [712, 734]], 100, "West", 1], [125, [[712, 734], [762, 734], [762, 772], [712, 772]], 100, "West", 1], [126, [[712, 772], [762, 772], [762, 810], [712, 810]], 100, "West", 1], [127, [[712, 810], [762, 810], [762, 848], [712, 848]], 100, "West", 1], [128, [[712, 848], [762, 848], [762, 886], [712, 886]], 100, "West", 1], [129, [[712, 886], [762, 886], [762, 959], [712, 960]], 200, "South, West", 2], [130, [[712, 1009], [763, 1013], [764, 1083], [712, 1083]], 200, "North, West", 2], [131, [[712, 1083], [764, 1083], [764, 1121], [712, 1121]], 100, "West", 1], [132, [[712, 1121], [764, 1121], [766, 1204], [712, 1169]], 188, "South, West", 0], [133, [[611, 1045], [660, 1045], [660, 1109], [611, 1062]], 126, "East, South", 0], [134, [[611, 1007], [660, 1007], [660, 1045], [611, 1045]], 100, "East", 1], [135, [[611, 962], [660, 962], [660, 1007], [611, 1007]], null, "East", 0], [136, [[611, 924], [660, 924], [660, 962], [611, 962]], 100, "East", 1], [137, [[611, 886], [660, 886], [660, 924], [611, 924]], 100, "East", 1], [138, [[611, 848], [660, 848], [660, 886], [611, 886]], 100, "East", 1], [139, [[611, 811], [660, 811], [660, 848], [611, 848]], 100, "East", 1], [140, [[611, 772], [660, 772], [660, 811], [611, 811]], 100, "East", 1], [141, [[611, 734], [660, 734], [660, 772], [611, 772]], 100, "East", 1], [142, [[611, 696], [660, 696], [660, 734], [611, 734]], 100, "East", 1], [143, [[611, 658], [660, 658], [660, 696], [611, 696]], 100, "East", 1], [144, [[611, 621], [660, 621], [660, 658], [611, 658]], 100, "East", 1], [145, [[611, 544], [660, 543], [660, 621], [611, 621]], 211, "North, East", 0], [146, [[611, 420], [659, 420], [658, 494], [611, 494]], 200, "East, South", 2], [147, [[611, 382], [659, 382], [659, 420], [611, 420]], 100, "East", 1], [148, [[611, 344], [659, 344], [659, 382], [611, 382]], 100, "East", 1], [149, [[611, 306], [659, 306], [659, 344], [611, 344]], 100, "East", 1], [150, [[611, 268], [660, 268], [659, 306], [611, 306]], 100, "East", 1], [151, [[611, 230], [660, 230], [660, 268], [611, 268]], 100, "East", 1], [152, [[611, 192], [660, 192], [660, 230], [611, 230]], 100, "East", 1], [153, [[611, 140], [660, 134], [660, 192], [611, 192]], 161, "East", 0], [154, [[555, 141], [601, 143], [601, 192], [555, 192]], 150, "West", 0], [155, [[555, 192], [601, 192], [602, 230], [555, 230]], 100, "West", 1], [156, [[555, 230], [602, 230], [602, 268], [555, 268]], 100, "West", 1], [157, [[555, 268], [602, 268], [602, 306], [555, 306]], 100, "West", 1], [158, [[555, 306], [602, 306], [603, 344], [555, 344]], 100, "West", 1], [159, [[555, 344], [603, 344], [603, 382], [555, 382]], 100, "West", 1], [160, [[555, 382], [603, 382], [604, 420], [555, 420]], 100, "West", 1], [161, [[555, 420], [604, 420], [604, 494], [555, 494]], 200, "South, West", 2], [162, [[555, 543], [603, 546], [603, 621], [555, 621]], 211, "North, West", 0], [163, [[555, 621], [603, 621], [603, 659], [555, 659]], 100, "West", 1], [164, [[555, 659], [603, 659], [603, 696], [555, 696]], 100, "West", 1], [165, [[555, 696], [603, 696], [603, 734], [555, 734]], 100, "West", 1], [166, [[555, 734], [603, 734], [603, 772], [555, 772]], 100, "West", 1], [167, [[555, 772], [603, 772], [603, 811], [555, 811]], 100, "West", 1], [168, [[555, 811], [603, 811], [603, 848], [555, 848]], 100, "West", 1], [169, [[555, 848], [603, 848], [603, 886], [555, 886]], 100, "West", 1], [170, [[555, 886], [603, 886], [603, 924], [555, 924]], 100, "West", 1], [171, [[555, 924], [603, 924], [603, 962], [555, 962]], 100, "West", 1], [172, [[555, 962], [603, 962], [603, 1050], [555, 999]], 192, "South, West", 0], [173, [[462, 848], [505, 848], [504, 940], [466, 903]], null, "East, South", 0], [174, [[460, 810], [505, 810], [505, 848], [462, 848]], 91, "East", 0], [175, [[457, 772], [505, 772], [505, 810], [460, 810]], 95, "East", 0], [176, [[455, 734], [505, 734], [505, 772], [457, 772]], 99, "East", 0], [177, [[452, 696], [505, 696], [505, 734], [455, 734]], 104, "East", 0], [178, [[450, 658], [506, 658], [505, 696], [452, 696]], 109, "East", 0], [179, [[447, 621], [506, 621], [506, 658], [450, 658]], 113, "East", 0], [180, [[442, 543], [506, 543], [506, 621], [447, 621]], 255, "North, East", 0], [181, [[433, 420], [506, 420], [506, 494], [438, 494]], 274, "East, South", 0], [182, [[431, 382], [506, 382], [506, 420], [433, 420]], 144, "East", 0], [183, [[428, 344], [506, 344], [506, 382], [431, 382]], 149, "East", 0], [184, [[425, 306], [506, 306], [506, 344], [428, 344]], 154, "East", 0], [185, [[423, 268], [506, 268], [506, 306], [425, 306]], 158, "East", 0], [186, [[420, 230], [506, 230], [506, 268], [423, 268]], 162, "East", 0], [187, [[417, 186], [506, 186], [506, 230], [420, 230]], 211, "North, East", 0]], "roads": [[[[1497, 1043], [1515, 1152], [1516, 1220], [1535, 1219], [1538, 1148], [1529, 1133], [1524, 1068], [1515, 1043]], false, 0], [[[2447, 75], [2250, 75], [2111, 1409], [1976, 1400], [1554, 1351], [1539, 1339], [1535, 1300], [1519, 1300], [1518, 1342], [1444, 1339], [1339, 1324], [1339, 1006], [1471, 1004], [1471, 964], [1498, 963], [1469, 851], [1455, 817], [1437, 819], [1468, 908], [1469, 966], [1023, 962], [1022, 504], [1014, 499], [864, 496], [863, 115], [826, 115], [823, 499], [707, 497], [707, 129], [669, 132], [665, 499], [554, 500], [549, 495], [549, 143], [440, 142], [417, 152], [418, 180], [509, 179], [511, 197], [527, 201], [527, 281], [520, 283], [520, 308], [511, 309], [511, 496], [441, 500], [443, 537], [511, 540], [511, 614], [530, 615], [530, 693], [523, 696], [523, 721], [511, 722], [511, 939], [467, 940], [454, 924], [433, 920], [386, 887], [204, 788], [194, 789], [178, 858], [434, 997], [755, 1316], [853, 1347], [2099, 1490], [2093, 1601], [2289, 1601]], false, 1], [[[1184, 1004], [1298, 1007], [1297, 1316], [1181, 1307]], true, 1], [[[1025, 1004], [1141, 1007], [1140, 1298], [1023, 1288]], true, 1], [[[868, 1004], [983, 1007], [982, 1280], [863, 1270]], true, 1], [[[710, 1004], [826, 1007], [825, 1246], [777, 1244], [706, 1177]], true, 1], [[[867, 538], [983, 540], [979, 965], [865, 964]], true, 1], [[[710, 538], [826, 540], [826, 647], [840, 648], [840, 699], [826, 700], [826, 786], [844, 788], [844, 868], [837, 870], [837, 895], [826, 896], [823, 965], [707, 963]], true, 1], [[[553, 538], [667, 538], [669, 605], [688, 606], [687, 685], [680, 688], [680, 714], [669, 715], [669, 796], [687, 797], [687, 877], [680, 879], [680, 905], [669, 906], [668, 1099], [627, 1099], [549, 1021]], true, 1]], "boundary": [[412.4, 139.8], [552.1, 136.3], [669.2, 127.6], [884.1, 104.8], [908.6, 262.1], [933.0, 494.5], [1092.1, 496.2], [1114.8, 873.6], [1153.2, 887.6], [1446.8, 887.6], [1488.7, 1009.9], [1513.1, 1135.7], [1518.4, 1338.4], [1135.7, 1294.7], [830.0, 1245.8], [781.0, 1226.6], [681.4, 1135.7], [524.2, 971.5], [463.0, 899.9], [457.8, 838.7], [436.8, 541.7]], "trees": [[438, 880], [1417, 864], [1135, 861], [398, 134], [955, 468], [1570, 1308], [1534, 998], [1500, 875], [1553, 1121], [1559, 1207], [409, 420], [1547, 1084], [1541, 1045], [1510, 911], [413, 463], [393, 183], [397, 223], [422, 582], [405, 344], [1522, 954], [1561, 1253], [1108, 500], [1559, 1167], [936, 373], [399, 264], [926, 248], [1117, 669], [930, 292], [406, 384], [424, 624], [419, 543], [438, 818], [1114, 584], [1119, 706], [426, 663], [473, 119], [808, 96], [417, 504], [402, 304], [513, 119], [920, 209], [1193, 868], [933, 333], [892, 91], [428, 701], [1238, 868], [939, 413], [683, 109], [1116, 624], [1070, 476], [1121, 747], [642, 113], [433, 739], [1363, 869], [435, 782], [724, 104], [1026, 476], [1322, 869], [1282, 868], [913, 164], [602, 117], [1124, 790], [907, 126], [432, 121], [766, 100], [559, 119], [1113, 543], [849, 89], [990, 477], [1126, 826], [1501, 1328], [1447, 1322], [1385, 1317]], "labels": [["30' WIDE ROAD", 605, 521, 0, 2.2], ["30' WIDE ROAD", 919, 521, 0, 2.2], ["30' WIDE ROAD", 737, 984, 0, 2.2], ["30' WIDE ROAD", 1108, 984, 0, 2.2], ["30' WIDE ROAD", 1345, 985, 0, 2.2], ["30' WIDE ROAD", 522, 297, -90, 2.2], ["30' WIDE ROAD", 687, 227, -90, 2.2], ["30' WIDE ROAD", 844, 218, -90, 2.2], ["30' WIDE ROAD", 524, 664, -90, 2.2], ["30' WIDE ROAD", 681, 655, -90, 2.2], ["30' WIDE ROAD", 840, 646, -90, 2.2], ["30' WIDE ROAD", 999, 664, -90, 2.2], ["30' WIDE ROAD", 687, 1083, -90, 2.2], ["30' WIDE ROAD", 842, 1127, -90, 2.2], ["30' WIDE ROAD", 999, 1162, -90, 2.2], ["30' WIDE ROAD", 1157, 1162, -90, 2.2], ["30' WIDE ROAD", 1319, 1179, -90, 2.2], ["40' WIDE ROAD", 1087, 1328, 7, 3.5], ["BURRIPALEM, PUTCHANUTHALA ROAD", 571, 1092, 44, 3], ["BURRIPALEM, PUTCHANUTHALA ROAD", 1835, 1424, 7, 3], ["VINUKONDA TO DARSI (VIA) NUZENDLA ROAD", 2264, 795, 96, 5], ["EAST ROAD", 1503, 1005, 76, 2], ["EAST ROAD", 1529, 1258, -90, 2]], "dash": [[[2336, 105], [2193, 1581]], [[201, 830], [437, 970], [778, 1288], [2097, 1454]]], "lamps": [[535, 245], [699, 175], [856, 166], [536, 612], [694, 603], [853, 594], [1012, 612], [699, 1031], [854, 1075], [1012, 1110], [1169, 1110], [1331, 1127], [472, 498], [769, 498], [996, 498], [786, 963], [1083, 963], [1433, 963]] };
+const $=i=>document.getElementById(i),V=(x,y,z)=>new THREE.Vector3(x,y,z);
+$('ttl').textContent=PROJECT+', '+LOCATION;
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;document.body.prepend(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color('#c9a062');
+const C=new THREE.PerspectiveCamera(40,1,1,3000);
+const hemi=new THREE.HemisphereLight('#ffffff','#8a7a55',.6);S.add(hemi);
+const sun=new THREE.DirectionalLight('#fff2d8',.4);sun.position.set(-90,150,60);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,far:500});sun.shadow.mapSize.set(2048,2048);S.add(sun);
+const [CX,CY]=D.centre, W=p=>[(p[0]-CX)/10,(p[1]-CY)/10];
+const mat=c=>new THREE.MeshLambertMaterial({color:c});
+function mesh(g,m,x=0,y=0,z=0){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;S.add(o);return o}
+function shape(pts,T=THREE.Shape){return new T(pts.map(p=>{const[x,z]=W(p);return new THREE.Vector2(x,-z)}))}
+function slab(s,h,m,y){const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);return mesh(g,m,0,y)}
+mesh(new THREE.PlaneGeometry(2000,2000).rotateX(-Math.PI/2),mat('#c9a062'),0,-.1).castShadow=false;
+slab(shape(D.boundary),.2,mat('#7d9a3c'),-.1);
+D.roads.filter(r=>!r[1]).forEach(r=>{const s=shape(r[0]);D.roads.filter(h=>h[1]===r[2]).forEach(h=>s.holes.push(shape(h[0],THREE.Path)));slab(s,.3,mat('#4b4b4d'),0)});
+// compound wall
+D.boundary.forEach((p,i)=>{const a=W(p),b=W(D.boundary[(i+1)%D.boundary.length]),dx=b[0]-a[0],dz=b[1]-a[1];
+ mesh(new THREE.BoxGeometry(Math.hypot(dx,dz),1.4,.5),mat('#a9713f'),(a[0]+b[0])/2,.7,(a[1]+b[1])/2).rotation.y=-Math.atan2(dz,dx)});
+// Crossed transparent planes keep the tree cutouts visible while orbiting.
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const treeTexture=new THREE.TextureLoader().load('/img/trees.png',undefined,undefined,e=>console.error('Could not load tree image:',e));
+treeTexture.encoding=THREE.sRGBEncoding;
+const treeMaterial=new THREE.MeshBasicMaterial({map:treeTexture,transparent:true,alphaTest:.08,side:THREE.DoubleSide,depthWrite:true});
+D.trees.forEach(p=>{const[x,z]=W(p),group=new THREE.Group();group.position.set(x,0,z);
+ for(let i=0;i<2;i++){const tree=new THREE.Mesh(new THREE.PlaneGeometry(7.5,7.5),treeMaterial);tree.position.y=3.75;tree.rotation.y=i*Math.PI/2;group.add(tree)}
+ S.add(group)});
+// street lights: pole, arm, lantern, pool of light
+const pole=new THREE.CylinderGeometry(.1,.18,6,6),arm=new THREE.BoxGeometry(1.4,.12,.12),bulb=new THREE.SphereGeometry(.35,8,6),steel=mat('#3a3f44'),lm=new THREE.MeshBasicMaterial({color:'#ffe9a0'});
+const pool=new THREE.MeshBasicMaterial({color:'#ffcf6a',transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false}),disc=new THREE.CircleGeometry(3.6,20).rotateX(-Math.PI/2),glow=[];
+D.lamps.forEach(p=>{const[x,z]=W(p);mesh(pole,steel,x,3,z);mesh(arm,steel,x+.6,6,z);mesh(bulb,lm,x+1.3,5.8,z);const d=new THREE.Mesh(disc,pool);d.position.set(x+1.3,1,z);S.add(d);glow.push(d)});
+// cars
+const tireGeometry=new THREE.CylinderGeometry(.43,.43,.34,16).rotateX(Math.PI/2);
+const rimGeometry=new THREE.CylinderGeometry(.25,.25,.36,16).rotateX(Math.PI/2);
+const tireMaterial=new THREE.MeshPhongMaterial({color:'#17191a',shininess:18});
+const rimMaterial=new THREE.MeshPhongMaterial({color:'#a9b0b0',shininess:90, specular:'#ffffff'});
+const glassMaterial=new THREE.MeshPhongMaterial({color:'#263d49',shininess:100,specular:'#a9d2dc'});
+function carShape(points){const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);points.slice(1).forEach(p=>s.lineTo(p[0],p[1]));s.closePath();return s}
+function makeCar(color){
+ const car=new THREE.Group(),paint=new THREE.MeshPhongMaterial({color,shininess:95,specular:'#d5e0e0'});
+ const add=(geometry,material,x=0,y=0,z=0)=>{const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;car.add(o);return o};
+ const body=new THREE.Shape();
+ body.moveTo(-2.35,.38);body.quadraticCurveTo(-2.45,.45,-2.4,.78);body.quadraticCurveTo(-2.32,1.05,-1.85,1.08);
+ body.lineTo(1.72,1.08);body.quadraticCurveTo(2.25,1.05,2.42,.77);body.lineTo(2.34,.43);
+ body.quadraticCurveTo(2.18,.3,1.85,.3);body.lineTo(-2.02,.3);body.quadraticCurveTo(-2.3,.3,-2.35,.38);
+ const shell=new THREE.ExtrudeGeometry(body,{depth:1.72,bevelEnabled:true,bevelThickness:.055,bevelSize:.06,bevelSegments:2,steps:1});
+ shell.translate(0,0,-.86);add(shell,paint);
+ const cabin=new THREE.Shape();
+ cabin.moveTo(-1.42,1.04);cabin.lineTo(-.82,1.73);cabin.quadraticCurveTo(-.77,1.82,-.61,1.82);
+ cabin.lineTo(.4,1.82);cabin.quadraticCurveTo(.57,1.82,.64,1.72);cabin.lineTo(1.38,1.04);cabin.closePath();
+ const cabinGeometry=new THREE.ExtrudeGeometry(cabin,{depth:1.38,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:1,steps:1});
+ cabinGeometry.translate(0,0,-.69);add(cabinGeometry,paint);
+ const roof=carShape([[-.68,-.57],[-.61,.57],[.4,.57],[.49,-.57]]);
+ add(new THREE.ShapeGeometry(roof).rotateX(-Math.PI/2),glassMaterial,0,1.85,0);
+ [-1,1].forEach(side=>{
+  const rearWindow=carShape([[-1.3,1.12],[-.78,1.72],[-.12,1.72],[-.12,1.12]]);
+  const frontWindow=carShape([[-.02,1.12],[-.02,1.72],[.56,1.72],[1.22,1.12]]);
+  add(new THREE.ShapeGeometry(rearWindow),glassMaterial,0,0,side*.705);
+  add(new THREE.ShapeGeometry(frontWindow),glassMaterial,0,0,side*.705);
+ });
+ const bumper=new THREE.MeshPhongMaterial({color:'#343a3b',shininess:60});
+ add(new THREE.BoxGeometry(.12,.2,1.56),bumper,2.38,.47,0);
+ add(new THREE.BoxGeometry(.12,.2,1.56),bumper,-2.32,.47,0);
+ add(new THREE.BoxGeometry(.08,.28,.48),bumper,2.43,.68,0);
+ const headlight=new THREE.MeshPhongMaterial({color:'#fff1bd',emissive:'#ab8e3f'});
+ const taillight=new THREE.MeshPhongMaterial({color:'#bd2726',emissive:'#60100d'});
+ [-.55,.55].forEach(z=>{add(new THREE.BoxGeometry(.09,.2,.34),headlight,2.4,.83,z);add(new THREE.BoxGeometry(.09,.2,.3),taillight,-2.34,.79,z)});
+ const wheels=[];
+ for(const x of[-1.55,1.45])for(const side of[-1,1]){
+  const wheel=new THREE.Group();wheel.position.set(x,.47,side*.87);car.add(wheel);
+  const tire=new THREE.Mesh(tireGeometry,tireMaterial);tire.castShadow=true;wheel.add(tire);
+  const rim=new THREE.Mesh(rimGeometry,rimMaterial);rim.position.z=side*.035;rim.castShadow=true;wheel.add(rim);
+  wheels.push(wheel);
+ }
+ return{car,wheels};
+}
+const PX=(x,y)=>[x*4501/2576,y*4501/2576];
+const routes=[[[1341,60],[1259,905]],[[1251,905],[1333,60]],[[120,478],[250,552],[445,732],[1200,827]],[[1200,838],[445,743],[250,560],[115,483]],[[262,298],[560,298]],[[481,80],[481,298],[262,298]],[[299,525],[299,110]]].map(r=>r.map(p=>W(PX(...p))));
+const carColors=['#b3202a','#e8e8e8','#1f4e8c','#d4a017','#283a30','#a7aaad'];
+const cars=routes.flatMap((r,i)=>(i<4?[0,.5]:[i*.13]).map((start,k)=>{const model=makeCar(carColors[(i+k)%carColors.length]),g=model.car;
+ const seg=r.slice(1).map((b,j)=>Math.hypot(b[0]-r[j][0],b[1]-r[j][1])),len=seg.reduce((a,b)=>a+b);S.add(g);return{g,wheels:model.wheels,r,seg,len,at:start*len,v:i<4?rnd(9,13):6}}));
+function drive(dt){cars.forEach(c=>{c.at=(c.at+c.v*dt)%c.len;let d=c.at,j=0;while(d>c.seg[j])d-=c.seg[j++];const a=c.r[j],b=c.r[j+1],u=d/c.seg[j];
+ c.g.position.set(a[0]+(b[0]-a[0])*u,0,a[1]+(b[1]-a[1])*u);c.g.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);c.wheels.forEach(w=>w.rotation.z-=c.v*dt/.43)})}
+let night=false;
+function light(){S.background.set(night?'#0b1628':'#c9a062');hemi.intensity=night?.45:.6;hemi.color.set(night?'#7d93c4':'#ffffff');sun.intensity=night?.12:.4;sun.color.set(night?'#9db4ff':'#fff2d8');
+ S.children.forEach(o=>{if(o.geometry&&o.geometry.type=='PlaneGeometry'&&o.geometry.parameters.width==2000)o.material.color.set(night?'#5d5644':'#c9a062')});
+ glow.forEach(d=>d.visible=night);document.getElementById('nt').textContent=night?'Day view':'Night view'}
+// flat text on roads and plots
+function text(t,p,h,col,ang=0,y=.45){const c=document.createElement('canvas'),g=c.getContext('2d'),f='700 48px Mukta,sans-serif';g.font=f;c.width=g.measureText(t).width+12;c.height=64;g.font=f;g.fillStyle=col;g.textBaseline='middle';g.fillText(t,6,34);
+ const[x,z]=W(p),m=new THREE.Mesh(new THREE.PlaneGeometry(h*c.width/64,h).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));
+ m.position.set(x,y,z);m.rotation.y=-ang*Math.PI/180;S.add(m)}
+D.dash.forEach(l=>{for(let i=1;i<l.length;i++){const a=W(l[i-1]),b=W(l[i]),dx=b[0]-a[0],dz=b[1]-a[1],n=Math.hypot(dx,dz)/5|0;
+ for(let k=0;k<n;k++){const t=(k+.5)/n;mesh(new THREE.BoxGeometry(2.4,.05,.3),lm,a[0]+dx*t,.32,a[1]+dz*t).rotation.y=-Math.atan2(dz,dx)}}});
+const plots=D.plots.map(([n,q,area,face,col])=>{area=CFG.areas[n]??area;
+ const st=SOLD.includes(n)?'Sold':BOOKED.includes(n)?'Booked':'Available';
+ const base=st=='Sold'?'#d9453a':st=='Booked'?'#f29a2e':['#f4f6fa','#efcbb0','#eef2b0'][col];
+ const mid=[0,1].map(k=>(q[0][k]+q[1][k]+q[2][k]+q[3][k])/4);
+ // shrink slightly so plot lines show
+ const m=slab(shape(q.map(p=>p.map((v,k)=>v+Math.sign(mid[k]-v)*2))),.8,mat(base),.1);
+ text(String(n),mid,1.9,'#8c1f1f',0,.95);
+ const o={n,area,face,st,m,mid,price:area&&RATE?'₹'+(area*9*RATE).toLocaleString('en-IN'):'On request',size:area?area+' sq yd ('+(area*9).toLocaleString('en-IN')+' sq ft)':'On request'};
+ m.userData=o;return o});
+D.labels.forEach(([t,x,y,a,h])=>text(t,[x,y],h,'#fff',a));
+const sizes=[...new Set(plots.map(p=>p.area).filter(a=>[100,139,200,211].includes(a)))].sort((a,b)=>a-b);
+sizes.forEach(a=>$('f').add(new Option(a+' sq yd',a)));$('f').add(new Option('Other sizes','other'));
+$('key').innerHTML='<b>Plot status</b>'+[['#efcbb0','100'],['#eef2b0','200'],['#f4f6fa','Other'],['#f29a2e','Booked'],['#d9453a','Sold']].map(k=>`<i style="background:${k[0]}"></i>${k[1]}`).join('');
+// camera: target x,z, distance, turn, tilt from vertical
+let cam={x:0,z:0,r:330,a:0,t:.7},goal=null,tour=null,hover=null,sel=null,mouse=null;
+const fit=()=>Math.max(1,1.25/C.aspect);
+const KEY=[[0,10,0,330,0,.55],[5,-28,-30,140,-.15,.95],[10,-30,15,100,.05,1.05],[14,18,28,110,.7,1.05],[20,0,0,230,3.6,.85],[25,0,0,270,6.283,.01]];
+const play=()=>{close();tour=performance.now()},plan=()=>{tour=null;goal={x:0,z:0,r:270*fit(),a:Math.round(cam.a/6.283)*6.283,t:.01}};
+function info(p){return `<div class="plot-detail-heading"><h2>Plot ${p.n}</h2></div><div class="plot-detail-list">
+ <div class="plot-detail-row"><span class="plot-detail-icon" aria-hidden="true">✓</span><span class="plot-detail-label">Status:</span><span class="plot-status status-${p.st.toLowerCase()}">${p.st}</span></div>
+ <div class="plot-detail-row"><span class="plot-detail-icon" aria-hidden="true">□</span><span class="plot-detail-label">Size:</span><span class="plot-detail-value">${p.size}</span></div>
+ <div class="plot-detail-row"><span class="plot-detail-icon" aria-hidden="true">➤</span><span class="plot-detail-label">Facing:</span><span class="plot-detail-value">${p.face}</span></div>
+ <div class="plot-detail-row"><span class="plot-detail-icon rupee-icon" aria-hidden="true">₹</span><span class="plot-detail-label">Price:</span><span class="plot-detail-value price-value">${p.price}</span></div>
+ </div>`}
+function open(p){tour=null;sel=p;$('in').innerHTML=info(p);$('pn').style.display='block';$('tip').style.display='none';
+ $('wa').href=`https://wa.me/${PHONE.replace(/\D/g,'')}?text=`+encodeURIComponent(`Hello, I am interested in Plot ${p.n} at ${PROJECT}, ${LOCATION}.`);
+ const[x,z]=W(p.mid);goal={x,z:z+(innerWidth<600?12:0),r:60,a:cam.a,t:.7}}
+function close(){sel=null;$('pn').style.display='none'}
+$('x').onclick=close;$('rp').onclick=play;$('pv').onclick=plan;
+$('q').onchange=e=>{const p=plots[e.target.value-1];p?open(p):e.target.value=''};
+$('f').onchange=e=>{const v=e.target.value;plots.forEach(p=>{const ok=!v||(v=='other'?!sizes.includes(p.area):p.area==v);p.m.material.transparent=!ok;p.m.material.opacity=ok?1:.18})};
+const ray=new THREE.Raycaster(),el=R.domElement,P=new Map();let moved=0;
+function pick(x,y){ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},C);const h=ray.intersectObjects(plots.map(p=>p.m))[0];return h&&h.object.userData}
+const stop=()=>{tour=goal=null};
+function zoom(k){stop();cam.r=Math.min(700,Math.max(30,cam.r*k))}
+function pan(dx,dy){const k=cam.r/innerHeight*.75,c=Math.cos(cam.a),s=Math.sin(cam.a);cam.x-=(dx*c+dy*s)*k;cam.z-=(dy*c-dx*s)*k}
+el.oncontextmenu=e=>e.preventDefault();
+el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==1)moved=0;else moved=99};
+el.onpointermove=e=>{mouse=e.pointerType=='mouse'?[e.clientX,e.clientY]:null;const o=P.get(e.pointerId);if(!o)return;
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];moved+=Math.abs(dx)+Math.abs(dy);
+ if(moved>6){stop();if(P.size==2){const q=[...P].find(v=>v[0]!=e.pointerId)[1];zoom(Math.hypot(o[0]-q[0],o[1]-q[1])/(Math.hypot(e.clientX-q[0],e.clientY-q[1])||1));pan(dx/2,dy/2)}
+  else if(e.buttons&2)pan(dx,dy);else{cam.a-=dx*.006;cam.t=Math.min(1.35,Math.max(.01,cam.t-dy*.005))}}
+ P.set(e.pointerId,[e.clientX,e.clientY])};
+el.onpointerup=e=>{P.delete(e.pointerId);if(moved<=6&&e.button==0){const p=pick(e.clientX,e.clientY);p?open(p):close()}};
+el.onpointercancel=e=>P.delete(e.pointerId);el.onpointerleave=()=>mouse=null;
+el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+light();$('nt').onclick=()=>{night=!night;light()};let last=0;
+const K=['x','z','r','a','t'];
+function frame(now){requestAnimationFrame(frame);drive(Math.min(.05,(now-last)/1000));last=now;
+ if(tour!==null){const s=Math.max(0,(now-tour)/1000);let i=KEY.findIndex(k=>k[0]>s);if(i<0){i=KEY.length-1;tour=null}
+  const a=KEY[i-1],b=KEY[i];let u=Math.min(1,(s-a[0])/(b[0]-a[0]));u=u*u*(3-2*u);
+  K.forEach((k,j)=>cam[k]=a[j+1]+(b[j+1]-a[j+1])*u);cam.r*=fit()}
+ else if(goal){K.forEach(k=>cam[k]+=(goal[k]-cam[k])*.07)}
+ C.position.set(cam.x+cam.r*Math.sin(cam.t)*Math.sin(cam.a),cam.r*Math.cos(cam.t),cam.z+cam.r*Math.sin(cam.t)*Math.cos(cam.a));C.lookAt(cam.x,0,cam.z);C.updateMatrixWorld();
+ // re-pick every frame so details follow the moving camera
+ const h=mouse&&!P.size?pick(...mouse):null;
+ if(hover&&hover!==h){hover.m.material.emissive.set(0);hover.m.position.y=.1}hover=h;
+ if(sel&&sel!==h)sel.m.material.emissive.set('#444');plots.forEach(p=>{if(p!==h&&p!==sel)p.m.material.emissive.set(p.st=='Available'?'#000':p.m.material.color).multiplyScalar(.35)});
+ const t=$('tip');if(h){h.m.material.emissive.set('#444');h.m.position.y=.5;t.innerHTML=info(h);t.style.display='block';
+  t.style.left=Math.min(mouse[0]+16,innerWidth-t.offsetWidth-8)+'px';t.style.top=Math.min(mouse[1]+16,innerHeight-t.offsetHeight-24)+'px'}else t.style.display='none';
+ el.style.cursor=h?'pointer':'grab';R.render(S,C)}
+document.fonts.load('700 48px Mukta').finally(()=>{});play();requestAnimationFrame(frame);
+</script></body></html>

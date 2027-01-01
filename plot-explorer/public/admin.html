@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page admin-page">
+<main class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <div class="admin-eyebrow">PLOT EXPLORER <span>ADMIN</span></div>
+      <h1>Project dashboard</h1>
+      <p>Manage your project details and keep plot availability up to date.</p>
+    </div>
+    <div class="admin-header-actions">
+      <a class="btn btn-outline-light" href="/">View public layout</a>
+      <button type="button" id="out" class="btn btn-outline-danger">Log out</button>
+    </div>
+  </header>
+
+  <form id="f">
+    <section class="admin-card project-card" aria-labelledby="project-heading">
+      <div class="admin-section-heading">
+        <div>
+          <h2 id="project-heading">Project details</h2>
+          <p>These details are shown to people viewing your plot layout.</p>
+        </div>
+        <span class="section-step">01</span>
+      </div>
+      <div class="row g-3">
+        <label class="col-md-6 form-label" for="project">Project name
+          <input id="project" class="form-control" autocomplete="organization" required>
+        </label>
+        <label class="col-md-6 form-label" for="place">Location
+          <input id="place" class="form-control" autocomplete="address-level2" required>
+        </label>
+        <label class="col-md-6 form-label" for="rate">Rate per sq ft
+          <div class="input-group">
+            <span class="input-group-text">₹</span>
+            <input id="rate" type="number" min="0" step="any" class="form-control" placeholder="On request">
+          </div>
+          <span class="field-help">Leave blank to show “On request”.</span>
+        </label>
+        <label class="col-md-6 form-label" for="phone">WhatsApp number
+          <input id="phone" class="form-control" type="tel" autocomplete="tel" placeholder="Country code + number">
+          <span class="field-help">Include the country code, for example 91…</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="inventory-section" aria-labelledby="inventory-heading">
+      <div class="inventory-heading">
+        <div>
+          <div class="admin-eyebrow">PLOT INVENTORY <span>02</span></div>
+          <h2 id="inventory-heading">Availability at a glance</h2>
+          <p>Update status and area for each plot. Empty area fields keep the traced size.</p>
+        </div>
+      </div>
+      <div class="status-cards" aria-live="polite">
+        <div class="status-card">
+          <span class="status-dot available-dot"></span>
+          <span class="status-label">Available</span>
+          <strong id="available-count">0</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-dot booked-dot"></span>
+          <span class="status-label">Booked</span>
+          <strong id="booked-count">0</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-dot sold-dot"></span>
+          <span class="status-label">Sold</span>
+          <strong id="sold-count">0</strong>
+        </div>
+        <div class="status-card total-card">
+          <span class="status-label">Total plots</span>
+          <strong id="total-count">187</strong>
+        </div>
+      </div>
+
+      <section class="admin-card plot-card" aria-label="Plot list">
+        <div class="plot-toolbar">
+          <label class="plot-search" for="find">
+            <span>Find a plot</span>
+            <input id="find" class="form-control" type="search" inputmode="numeric" placeholder="Search by plot number">
+          </label>
+          <label class="plot-filter" for="statusFilter">
+            <span>Show status</span>
+            <select id="statusFilter" class="form-select">
+              <option value="">All plots</option>
+              <option value="available">Available</option>
+              <option value="booked">Booked</option>
+              <option value="sold">Sold</option>
+            </select>
+          </label>
+          <button type="button" id="clearFilters" class="btn btn-link">Clear filters</button>
+        </div>
+        <div class="rows">
+          <table class="table align-middle">
+            <thead>
+              <tr><th scope="col">Plot</th><th scope="col">Availability</th><th scope="col">Area <span>(sq yd)</span></th></tr>
+            </thead>
+            <tbody id="tb"></tbody>
+          </table>
+          <p id="noRows" class="no-results" hidden>No plots match these filters.</p>
+        </div>
+        <div class="admin-save-row">
+          <div>
+            <button type="submit" id="save" class="btn btn-gold px-4">Save changes</button>
+            <span id="msg" role="status" aria-live="polite"></span>
+          </div>
+          <span class="save-hint">Changes are applied to the public layout when saved.</span>
+        </div>
+      </section>
+    </section>
+  </form>
+</main>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id),c=window.CFG;
+$('project').value=c.project;
+$('place').value=c.location;
+$('rate').value=c.rate??'';
+$('phone').value=c.phone;
+for(let n=1;n<=187;n++){
+  const tr=document.createElement('tr');
+  tr.dataset.n=n;
+  const number=document.createElement('th');
+  number.scope='row';
+  number.innerHTML=`<span class="plot-number">${n}</span>`;
+  const statusCell=document.createElement('td');
+  const status=document.createElement('select');
+  status.className='form-select form-select-sm';
+  status.setAttribute('aria-label',`Availability for plot ${n}`);
+  [['','Available'],['booked','Booked'],['sold','Sold']].forEach(([value,label])=>status.add(new Option(label,value)));
+  status.value=c.sold.includes(n)?'sold':c.booked.includes(n)?'booked':'';
+  statusCell.append(status);
+  const areaCell=document.createElement('td');
+  const area=document.createElement('input');
+  area.type='number';
+  area.min='1';
+  area.step='any';
+  area.className='form-control form-control-sm area-input';
+  area.setAttribute('aria-label',`Area for plot ${n} in square yards`);
+  area.placeholder='Traced size';
+  area.value=Number(c.areas[n])||'';
+  areaCell.append(area);
+  tr.append(number,statusCell,areaCell);
+  $('tb').append(tr);
+}
+const rows=[...$('tb').children];
+function updateRows(){
+  const term=$('find').value.trim(),filter=$('statusFilter').value;
+  let visible=0;
+  rows.forEach(row=>{
+    const status=row.querySelector('select').value||'available';
+    const matches=(!term||row.dataset.n.includes(term))&&(!filter||status===filter);
+    row.hidden=!matches;
+    if(matches)visible++;
+  });
+  $('noRows').hidden=visible!==0;
+  updateCounts();
+}
+function updateCounts(){
+  const counts={available:0,booked:0,sold:0};
+  rows.forEach(row=>counts[row.querySelector('select').value||'available']++);
+  $('available-count').textContent=counts.available;
+  $('booked-count').textContent=counts.booked;
+  $('sold-count').textContent=counts.sold;
+}
+$('find').oninput=updateRows;
+$('statusFilter').onchange=updateRows;
+$('tb').onchange=updateRows;
+$('clearFilters').onclick=()=>{$('find').value='';$('statusFilter').value='';updateRows();$('find').focus()};
+updateRows();
+$('f').onsubmit=async e=>{
+  e.preventDefault();
+  const d={project:$('project').value,location:$('place').value,rate:$('rate').value?+$('rate').value:null,phone:$('phone').value,booked:[],sold:[],areas:{}};
+  rows.forEach(row=>{
+    const n=+row.dataset.n,status=row.querySelector('select').value,area=row.querySelector('input').value;
+    if(status)d[status].push(n);
+    if(area)d.areas[n]=+area;
+  });
+  const save=$('save'),msg=$('msg');
+  save.disabled=true;
+  msg.className='save-message';
+  msg.textContent='Saving…';
+  try{
+    const response=await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+    if(response.status===401){location='login.html';return}
+    if(!response.ok)throw new Error('The server could not save these changes.');
+    msg.classList.add('success-message');
+    msg.textContent='Saved. The public layout is up to date.';
+  }catch(error){
+    msg.classList.add('error-message');
+    msg.textContent=error.message||'Could not save. Please try again.';
+  }finally{
+    save.disabled=false;
+  }
+};
+$('out').onclick=async()=>{
+  try{
+    const response=await fetch('/api/logout',{method:'POST'});
+    if(!response.ok)throw new Error('Could not log out. Please try again.');
+    location='login.html';
+  }catch(error){
+    $('msg').className='save-message error-message';
+    $('msg').textContent=error.message;
+  }
+};
+</script>
+</body>
+</html>
