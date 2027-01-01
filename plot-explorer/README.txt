@@ -6,3 +6,7 @@ Before going live, set a strong password and use HTTPS:
   ADMIN_PASS="your-strong-password" node server.js      (Linux/Mac)
 Edits are saved in data.json. Back it up. Needs Node hosting, not plain HTML hosting.
 Internet is needed for Three.js, Bootstrap and fonts (CDN).
+
+GitHub Pages preview: https://anilkumar0911.github.io/plot-b/
+The .git repository URL is for cloning, not viewing the app. The Pages preview is read-only;
+the admin login and saved edits require the Node server above.
