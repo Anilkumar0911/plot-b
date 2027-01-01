@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin information | Plot Explorer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Mukta:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page admin-page">
+<main class="admin-shell">
+  <header class="admin-header">
+    <div>
+      <div class="admin-eyebrow">PLOT EXPLORER <span>ADMIN</span></div>
+      <h1>Admin access</h1>
+      <p>How to manage plot details and availability.</p>
+    </div>
+    <div class="admin-header-actions">
+      <a class="btn btn-outline-light" href="./">View public layout</a>
+    </div>
+  </header>
+  <section class="admin-card project-card">
+    <div class="admin-section-heading">
+      <div>
+        <h2>GitHub Pages is a read-only preview</h2>
+        <p>This page cannot sign in or save changes because GitHub Pages does not run the Node.js API used by the admin dashboard.</p>
+      </div>
+      <span class="section-step" aria-hidden="true">i</span>
+    </div>
+    <h3>To edit the project</h3>
+    <ol>
+      <li>Run the app on a Node.js host or on your computer with <code>node server.js</code>.</li>
+      <li>Open <code>/admin.html</code> on that host to sign in and update plots.</li>
+      <li>For public online editing, deploy the Node.js server separately; GitHub Pages alone cannot provide admin login or save changes.</li>
+    </ol>
+    <a class="btn btn-success mt-3" href="./">Back to the plot layout</a>
+  </section>
+</main>
+</body>
+</html>

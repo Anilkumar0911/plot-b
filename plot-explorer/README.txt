@@ -9,4 +9,4 @@ Internet is needed for Three.js, Bootstrap and fonts (CDN).
 
 GitHub Pages preview: https://anilkumar0911.github.io/plot-b/
 The .git repository URL is for cloning, not viewing the app. The Pages preview is read-only;
-the admin login and saved edits require the Node server above.
+the Admin link opens an information page. Admin login and saved edits require the Node server above.
